@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salomas d'Alacant - Guía de Peces</title>
+    
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    
+    <meta name="theme-color" content="#1b4b5a">
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Open+Sans:wght@400;600&family=Oswald:wght@300;500&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/01fca4ff5a.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --azul-capitan: #1b4b5a;
+            --azul-mar: #32a4a8;
+            --naranja-detalle: #f08d49;
+            --arena-clara: #fdfaf4;
+            --altura-header: 80px;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--arena-clara);
+            margin: 0;
+            color: #333;
+            scroll-behavior: smooth;
+        }
+
+        header {
+            background-color: var(--azul-capitan);
+            border-bottom: 4px solid var(--naranja-detalle);
+            height: var(--altura-header);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 2000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(27, 75, 90, 0.7), rgba(27, 75, 90, 0.7)), 
+                        url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1920&q=80');
+            height: 30vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3rem; margin: 0; }
+        .hero p { font-style: italic; opacity: 0.9; }
+
+        /* BUSCADOR Y FILTROS STICKY */
+        .controles-navegacion {
+            background: white;
+            position: sticky;
+            top: var(--altura-header);
+            z-index: 1000;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        #buscador {
+            width: 80%;
+            max-width: 400px;
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--azul-mar);
+            border-radius: 50px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+
+        .btn-filtro {
+            background: white;
+            border: 2px solid var(--azul-mar);
+            color: var(--azul-mar);
+            padding: 0.5rem 1.5rem;
+            margin: 0.2rem;
+            cursor: pointer;
+            font-family: 'Oswald', sans-serif;
+            transition: 0.3s;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+
+        .btn-filtro.active, .btn-filtro:hover {
+            background: var(--azul-mar);
+            color: white;
+        }
+
+        /* GRID DE PECES */
+        .container {
+            padding: 3rem 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+            min-height: 400px;
+        }
+
+        .ficha-pez {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            transition: 0.4s;
+            border: 1px solid #eef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ficha-pez:hover { transform: translateY(-10px); }
+
+        .img-container { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #eee; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .contenido { padding: 1.5rem; flex-grow: 1; }
+        .nombre-pez { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--azul-capitan); margin: 0.5rem 0; }
+        .contenido p { font-size: 0.95rem; line-height: 1.5; color: #555; }
+        
+        .categoria-label { display: inline-block; padding: 3px 12px; font-size: 0.7rem; font-weight: bold; border-radius: 20px; color: white; margin-bottom: 10px; text-transform: uppercase; }
+        .label-costa { background: var(--azul-mar); }
+        .label-interior { background: #5d8aa8; }
+
+        /* MENSAJE DE ERROR */
+        #mensaje-vacio {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem;
+            display: none;
+        }
+        #mensaje-vacio i { font-size: 3rem; color: var(--naranja-detalle); margin-bottom: 1rem; }
+        #mensaje-vacio p { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--azul-capitan); }
+
+        /* SECCIONES FINALES */
+        .seccion-final { padding: 4rem 10%; text-align: center; background: white; }
+        .mapa-contenedor { width: 100%; height: 400px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 2rem; border: 1px solid #ddd; }
+        .contacto-contenedor { max-width: 500px; margin: 2rem auto; text-align: left; }
+        .campo { margin-bottom: 1rem; }
+        .campo label { display: block; font-family: 'Oswald', sans-serif; font-size: 0.8rem; margin-bottom: 0.3rem; }
+        .campo input, .campo textarea { width: 100%; padding: 0.8rem; border: 1px solid #ddd; background: var(--arena-clara); border-radius: 8px; font-family: inherit; }
+        .btn-enviar { background: var(--naranja-detalle); color: white; border: none; padding: 1rem; width: 100%; cursor: pointer; font-family: 'Oswald', sans-serif; text-transform: uppercase; border-radius: 8px; transition: 0.3s; }
+        .btn-enviar:hover { background: var(--azul-capitan); }
+
+        /* ANIMACIONES */
+        .hide { display: none; }
+        .show { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        footer { padding: 2rem; background: var(--azul-capitan); color: white; text-align: center; font-family: 'Oswald', sans-serif; }
+    </style>
+</head>
+<body>
+
+<header><div class="logo">⚓ SALOMAS D'ALACANT</div></header>
+
+<section class="hero">
+    <h1>Bitácora de Especies</h1>
+    <p>Explorando la biodiversidad acuática de la provincia de Alicante</p>
+</section>
+
+<div class="controles-navegacion">
+    <div class="buscador-container">
+        <input type="text" id="buscador" placeholder="Busca un pez por su nombre..." onkeyup="ejecutarFiltros()">
+    </div>
+    <div class="filtros">
+        <button class="btn-filtro active" onclick="setCategoria('todos', this)">Todos</button>
+        <button class="btn-filtro" onclick="setCategoria('costa', this)">Costa</button>
+        <button class="btn-filtro" onclick="setCategoria('interior', this)">Interior</button>
+    </div>
+</div>
+
+<div class="container" id="galeria">
+    
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="mero.jpg" alt="Mero"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Mero Guasa</h2>
+            <p>El rey de los fondos rocosos. Es un pez hermafrodita que destaca por su gran tamaño. Muy común en la Reserva de Tabarca.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="dorada.jpg" alt="Dorada"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Dorada</h2>
+            <p>Famosa por la mancha dorada entre sus ojos. Frecuenta las praderas de posidonia y fondos arenosos de nuestra costa.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="denton.jpg" alt="Dentón"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Dentón</h2>
+            <p>Depredador voraz de mirada intensa. Patrulla los acantilados de la Marina Alta en busca de pulpos y pequeños peces.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="salpa.jpg" alt="Salpa"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Salpa</h2>
+            <p>Reconocible por sus rayas amarillas. Es el principal pez herbívoro que mantiene sanas nuestras praderas de posidonia.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="sargo.jpg" alt="Sargo"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Sargo Común</h2>
+            <p>El habitante más fiel de la rompiente y los espigones. Sus bandas oscuras le permiten camuflarse entre las rocas.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez costa">
+        <div class="img-container"><img src="sargo-real.jpg" alt="Sargo Real"></div>
+        <div class="contenido">
+            <span class="categoria-label label-costa">Costa</span>
+            <h2 class="nombre-pez">Sargo Real</h2>
+            <p>Más grande que el común y con bandas muy anchas. Una captura espectacular que prefiere aguas algo más profundas.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="barbo.jpg" alt="Barbo"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Barbo del Sur</h2>
+            <p>Especie autóctona muy resistente. Posee barbillones para buscar alimento en el lecho de los ríos Segura y Vinalopó.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="trucha.jpg" alt="Trucha"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Trucha Común</h2>
+            <p>Requiere aguas frías y cristalinas. Se encuentra en las cabeceras de los ríos de nuestras montañas, como el Serpis.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="anguila.jpg" alt="Anguila"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Anguila</h2>
+            <p>Viajera incansable. Habita en las zonas húmedas de la provincia, como El Hondo, antes de su gran migración al océano.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="samaruc.png" alt="Samaruc"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Samaruc</h2>
+            <p>Una joya en peligro de extinción. Este pequeño pez es un endemismo que solo vive en marjales de agua muy limpia.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="madrilla.png" alt="Madrilla"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Madrilla</h2>
+            <p>Pez estilizado y muy rápido. Se mueve en bancos en las corrientes de los ríos del norte de la provincia.</p>
+        </div>
+    </article>
+
+    <article class="ficha-pez interior">
+        <div class="img-container"><img src="fartet.png" alt="Fartet"></div>
+        <div class="contenido">
+            <span class="categoria-label label-interior">Interior</span>
+            <h2 class="nombre-pez">Fartet</h2>
+            <p>Pequeño y extremadamente resistente. Capaz de vivir en aguas hipersalinas de las salinas de Santa Pola y Torrevieja.</p>
+        </div>
+    </article>
+
+    <div id="mensaje-vacio">
+        <i class="fas fa-anchor"></i>
+        <p>¡Lo sentimos! Aún no hemos registrado esta especie, pero estamos trabajando en ello!</p>
+    </div>
+</div>
+
+<section class="seccion-final" style="background: var(--arena-clara);">
+    <h2>Mapa de Expedición</h2>
+    <div class="mapa-contenedor">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d100142.92314546571!2d-0.48149!3d38.3459963!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd62358392095f79%3A0x402af6ed7220260!2sAlicante!5e0!3m2!1ses!2ses!4v1700000000000" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+</section>
+
+<section class="seccion-final">
+    <h2>¿Algún avistamiento?</h2>
+    <div class="contacto-contenedor">
+        <form onsubmit="event.preventDefault(); alert('¡Mensaje enviado al capitán!');">
+            <div class="campo"><label>Nombre del Marino</label><input type="text" required></div>
+            <div class="campo"><label>Email de contacto</label><input type="email" required></div>
+            <div class="campo"><label>Mensaje</label><textarea rows="4"></textarea></div>
+            <button type="submit" class="btn-enviar">Enviar al Capitán</button>
+        </form>
+    </div>
+</section>
+
+<footer>
+    © 2026 SALOMAS D'ALACANT - NAVEGANDO POR NUESTROS RÍOS Y COSTAS
+</footer>
+
+<script>
+    let categoriaActual = 'todos';
+
+    function setCategoria(cat, btn) {
+        categoriaActual = cat;
+        document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ejecutarFiltros();
+    }
+
+    function ejecutarFiltros() {
+        const textoBusqueda = document.getElementById('buscador').value.toLowerCase();
+        const fichas = document.querySelectorAll('.ficha-pez');
+        let contadorVisibles = 0;
+
+        fichas.forEach(ficha => {
+            const nombrePez = ficha.querySelector('.nombre-pez').innerText.toLowerCase();
+            const coincideCategoria = (categoriaActual === 'todos' || ficha.classList.contains(categoriaActual));
+            const coincideBusqueda = nombrePez.includes(textoBusqueda);
+
+            if (coincideCategoria && coincideBusqueda) {
+                ficha.classList.remove('hide');
+                ficha.classList.add('show');
+                contadorVisibles++;
+            } else {
+                ficha.classList.add('hide');
+                ficha.classList.remove('show');
+            }
+        });
+
+        document.getElementById('mensaje-vacio').style.display = (contadorVisibles === 0) ? 'block' : 'none';
+    }
+</script>
+</body>
+</html>
